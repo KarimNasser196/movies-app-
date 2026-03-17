@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:movies_app_clean_architecture/movies/data/data%20source/movie_local_data_source.dart';
 import 'package:movies_app_clean_architecture/movies/data/data%20source/movie_remote_data_source.dart';
 import 'package:movies_app_clean_architecture/movies/data/repository/movie_repository.dart';
 import 'package:movies_app_clean_architecture/movies/domain/repository/base_movies_repository.dart';
@@ -14,6 +15,7 @@ import 'package:movies_app_clean_architecture/movies/presentation/controller/pop
 import 'package:movies_app_clean_architecture/movies/presentation/controller/top_rated/bloc/top_rated_bloc.dart';
 
 final sl = GetIt.instance;
+
 init() {
   // UseCases
   sl.registerLazySingleton<GetMovieRecommendationsUseCase>(
@@ -38,10 +40,17 @@ init() {
   sl.registerFactory<TopRatedBloc>(() => TopRatedBloc(sl()));
   sl.registerFactory<PopularBloc>(() => PopularBloc(sl()));
   sl.registerFactory<MovieBloc>(() => MovieBloc(sl()));
+
   // Data Sources
   sl.registerLazySingleton<BaseMovieRemoteDataSource>(
     () => MovieRemoteDataSource(),
   );
-  // Repository
-  sl.registerLazySingleton<BaseMoviesRepository>(() => MovieRepository(sl()));
+  sl.registerLazySingleton<BaseMovieLocalDataSource>(
+    () => MovieLocalDataSource(),
+  );
+
+  // Repository — now receives both remote + local
+  sl.registerLazySingleton<BaseMoviesRepository>(
+    () => MovieRepository(sl(), sl()),
+  );
 }
